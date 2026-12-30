@@ -68,7 +68,7 @@ function api(nome,arg,ok,falha){
  arg.codigo=codigo;arg.senha=senha;
  fetch(ENDERECO.trim(),{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:nome,a:arg})}).then(function(r){return r.json()}).then(function(r){if(r.erro)falha(r.erro);else ok(r.ok)},function(){falha('Não foi possível conectar. Confira a internet e tente de novo.')})}
 // Sobrenomes da família: sozinhos não valem, precisam vir com o nome da pessoa
-var SOBRENOMES = ['sousa', 'souza', 'oliveira', 'frade', 'marques'];
+var SOBRENOMES = ['sousa', 'souza', 'oliveira', 'frade', 'marques','amigos'];
 var PALAVRAS_SOLTAS = ['de', 'da', 'do', 'das', 'dos', 'e', 'familia', 'fam'];
 function soSobrenome_(nome) {
   return !String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).some(function (p) {
