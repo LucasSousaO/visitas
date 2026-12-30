@@ -45,6 +45,7 @@ footer{margin-top:26px;text-align:center}footer button,.link{background:none;bor
 <p>Para organizar, criamos este calendário. É só clicar em um dia e marcar a sua visita. Você também consegue ver se já vem alguém e se programar. Se quiser dormir aqui, pode escolher até duas noites.</p></div>
 <p id="ola" hidden style="font-weight:600"></p><section class="painel" id="aviso">Carregando…</section><section class="convites" id="sConv" hidden><div class="tickets" id="tickets" aria-hidden="true"></div><p id="resta" style="font-weight:600">Carregando…</p>
 <p id="lotou" hidden></p><p class="leve"><b>Fim de semana:</b> <span id="regra"></span></p><p class="leve"><b>Meio de semana:</b> podemos ver se dá para ir ao clube. Se não der certo, a gente vai para a cachoeira!</p></section>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:14px"><button id="recarregar">↻ Recarregar visitas</button><span id="recAviso" class="leve" role="status"></span></div>
 <section class="cal" id="sCal" hidden><div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><h2 id="mes"></h2><button id="prox" aria-label="Próximo mês">›</button></div>
 <div class="grade" id="grade"></div>
 <div class="leg"><span><i style="background:#dce7e2"></i>Livre</span><span><i style="background:var(--ipe)"></i>Já vem gente, pode vir também</span><span><i style="background:repeating-linear-gradient(135deg,#b9c4bf 0 3px,#f1f4f2 3px 6px)"></i>Fechado</span></div><div id="vem" hidden><h3 id="vemT"></h3><ul class="quem" id="vemL"></ul></div></section>
@@ -171,7 +172,13 @@ function familias(C){var nv='',A=el('div',{className:'adm'},[el('h2',{textConten
    el('div',{},[duasVezes('Trocar link','Toque de novo: o link antigo para de funcionar',function(){adm('trocarLink',{codigo:x.codigo})}),duasVezes('Remover','Toque de novo para remover o acesso',function(){adm('removerFamilia',{codigo:x.codigo})})])]))});
  var i=campo('nf','Nome da pessoa ou da família','text','',function(x){nv=x});
  A.append(i,el('button',{className:'vai',textContent:'Criar link',on:function(){adm('novaFamilia',{nome:nv})}}),el('p',{className:'erro',id:'erroFam','aria-live':'polite'}));C.append(A)}
-$('ant').onclick=function(){vaiMes(-1)};$('prox').onclick=function(){vaiMes(1)};
+$('recarregar').onclick=function(){
+ if(ocupado)return;
+ var b=$('recarregar'),a=$('recAviso');b.disabled=true;a.textContent='Atualizando…';
+ carregar(function(){b.disabled=false;var h=new Date();a.textContent='Atualizado às '+z(h.getHours())+':'+z(h.getMinutes());if(sel&&!D.bloqueado)painel()},
+ function(m){b.disabled=false;a.textContent=m});
+};
+ $('ant').onclick=function(){vaiMes(-1)};$('prox').onclick=function(){vaiMes(1)};
 function vaiMes(n){var d=new Date(+mes.slice(0,4),+mes.slice(5)-1+n,1);mes=iso(d).slice(0,7);desenhar()}
 $('entrar').onclick=function(){if(!D)return;if(D.admin){senha='';sel=null;f=null;carregar(painel);return}
  var C=$('casa'),s='';C.hidden=false;var F=el('form',{},[campo('sen','Senha da casa','password','',function(x){s=x}),el('button',{className:'vai',textContent:'Entrar'}),el('p',{className:'erro',id:'erroSen'})]);C.replaceChildren(F);$('sen').focus();
