@@ -64,6 +64,14 @@ function api(nome,arg,ok,falha){
  if(ENDERECO.indexOf('https://')!==0){falha('Falta colar o link do Google neste arquivo.');return}
  arg.codigo=codigo;arg.senha=senha;
  fetch(ENDERECO.trim(),{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:nome,a:arg})}).then(function(r){return r.json()}).then(function(r){if(r.erro)falha(r.erro);else ok(r.ok)},function(){falha('Não foi possível conectar. Confira a internet e tente de novo.')})}
+// Sobrenomes da família: sozinhos não valem, precisam vir com o nome da pessoa
+var SOBRENOMES = ['sousa', 'souza', 'oliveira', 'frade', 'marques'];
+var PALAVRAS_SOLTAS = ['de', 'da', 'do', 'das', 'dos', 'e', 'familia', 'fam'];
+function soSobrenome_(nome) {
+  return !String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).some(function (p) {
+    return p.length > 1 && SOBRENOMES.indexOf(p) < 0 && PALAVRAS_SOLTAS.indexOf(p) < 0;
+  });
+}
 function hr(h){return h.toLowerCase()}
 function horas(rot,k){var o=el('div',{className:'op'});HORAS.forEach(function(h){o.append(el('button',{type:'button',textContent:h,'aria-pressed':String(f[k]===h),on:function(){f[k]=h;[].forEach.call(o.children,function(b){b.setAttribute('aria-pressed',String(b.textContent===h))})}}))});o.setAttribute('role','group');o.setAttribute('aria-label',rot);return el('div',{},[el('span',{className:'rot',textContent:rot}),o])}
 function z(n){return (n<10?'0':'')+n}
@@ -126,10 +134,10 @@ function painel(rola){
   else{var ate=s,c2=campo('ate','Fechar deste dia até','date',s,function(x){ate=x});a.append(c2,el('button',{style:'margin-top:10px',textContent:'Fechar agenda',on:function(){adm('fechar',{de:s,ate:ate})}}));if(v.length)a.append(el('p',{className:'leve',textContent:'Fechar não cancela quem já marcou. Se precisar, cancele a visita acima e avise a pessoa.'}))}
   a.append(el('p',{className:'erro',id:'erroAdm','aria-live':'polite'}))}
  if(!fechado(s)){
-  if(!f)f={dias:[s],nome:D.familia||'',chegada:'De manhã',saida:'De tarde',maiores:0,criancas:0,carteirinhas:0,recado:''};
+  if(!f)f={dias:[s],nome:soSobrenome_(D.familia)?'':D.familia,chegada:'De manhã',saida:'De tarde',maiores:0,criancas:0,carteirinhas:0,recado:''};
   var F=el('form',{noValidate:true,className:'adm'});P.append(F);F.append(el('h2',{textContent:v.length?'Vir também':'Marcar visita'}));
   var hs=horas('Quando você vai embora?','saida');function verSaida(){hs.hidden=f.dias.length<2;hs.querySelector('.rot').textContent='Quando você vai embora, '+nomeDia(f.dias[f.dias.length-1])+'?'}verSaida();var o=el('div',{className:'op'});[1,2,3].forEach(function(n){var ds=[],ruim=false;for(var k=0;k<n;k++){ds.push(mais(s,k));if(k&&(fechado(ds[k])||ds[k]>D.ate))ruim=true}var b=el('button',{type:'button',disabled:ruim,textContent:['Passar o dia','Dormir 1 noite','Dormir 2 noites'][n-1],'aria-pressed':String(f.dias.length===n),on:function(){f.dias=ds;verSaida();[].forEach.call(o.children,function(q,j){q.setAttribute('aria-pressed',String(j+1===n))});resumo()}});o.append(b)});
-  F.append(el('span',{className:'rot',textContent:'Vem passar o dia ou dormir aqui?'}),o,campo('nome','Seu nome ou da sua família','text',f.nome,function(x){f.nome=x}),
+  F.append(el('span',{className:'rot',textContent:'Vem passar o dia ou dormir aqui?'}),o,campo('nome','Nome de quem está agendando','text',f.nome,function(x){f.nome=x}),
    horas('Quando você chega?','chegada'),hs);
   var pc=passo('Quantas pessoas têm?','Não gastam convite','carteirinhas'),q=el('div',{className:'op'}),rq=el('span',{className:'rot'});
   function cart(){pc.hidden=!f.carteirinhas;[].forEach.call(q.children,function(b,j){b.setAttribute('aria-pressed',String(j===0?!!f.carteirinhas:!f.carteirinhas))});rq.textContent=f.carteirinhas?'E quem mais vem?':'Quem vem?';sa.textContent=f.carteirinhas?'Sem contar quem tem carteirinha':'Conte você também'}
@@ -140,6 +148,7 @@ function painel(rola){
   var B=el('button',{className:'vai',textContent:'Marcar a visita'});F.append(B);
   F.addEventListener('submit',function(e){e.preventDefault();if(ocupado)return;var er=$('erro');er.textContent='';
    if(!f.nome.trim()){er.textContent='Escreva seu nome.';$('nome').focus();return}
+   if(soSobrenome_(f.nome)){er.textContent='Escreva também o nome de quem está agendando. Exemplo: Lúcia Sousa.';$('nome').focus();return}
    if(!f.maiores&&!f.criancas&&!f.carteirinhas){er.textContent='Conte quantas pessoas vêm.';return}
    if(!f.chegada){er.textContent='Escolha quando você chega.';return}
    ocupado=true;B.disabled=true;B.textContent='Marcando…';var pl2=plano(),zap=whats(pl2),env=Object.assign({},f,{esperado:pl2.map(function(p){return p.convites})});
@@ -171,3 +180,4 @@ window.addEventListener('hashchange',function(){location.reload()});
 carregar();
 })();
 </script></body></html>
+
